@@ -1,16 +1,26 @@
 name: Lint
 
-on: [ push, pull_request ]
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   lint_with_php_cs_fixer:
+    # Same-repo PRs are already covered by the push run; only run PR events for forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     name: Lint code with PHP-CS-Fixer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
-        uses: php-actions/composer@v6
+        uses: php-actions/composer@8a65f0d3c6a1d17ca4800491a40b5756a4c164f3 # v6.1.2
         with:
           command: install
           only_args: -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --ignore-platform-reqs
@@ -20,13 +30,18 @@ jobs:
         run: vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.php --diff --dry-run
 
   lint_with_phpcs:
+    # Same-repo PRs are already covered by the push run; only run PR events for forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     name: Lint code with PHP CodeSniffer
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install dependencies
-        uses: php-actions/composer@v6
+        uses: php-actions/composer@8a65f0d3c6a1d17ca4800491a40b5756a4c164f3 # v6.1.2
         with:
           command: install
           only_args: -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --ignore-platform-reqs

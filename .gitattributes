@@ -11,3 +11,4 @@
 /.github            export-ignore
 /coverage           export-ignore
 /.phpunit.cache     export-ignore
+/SECURITY.md        export-ignore
